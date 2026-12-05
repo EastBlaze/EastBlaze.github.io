@@ -65,7 +65,7 @@ jobs:
                   };
                   return {
                     title: box('#projects-title'),
-                    controls: box(matchMedia('(max-width: 760px)').matches ? '#focus-select' : '.project-order'),
+                    controls: box(matchMedia('(max-width: 760px)').matches ? '.focus-select-wrap' : '.project-order'),
                     overflow: document.documentElement.scrollWidth > innerWidth,
                   };
                 });
@@ -89,6 +89,8 @@ jobs:
                     const borders = parseFloat(css.borderInlineStartWidth) + parseFloat(css.borderInlineEndWidth);
                     return {
                       height: rect.height,
+                      visualHeight: el.parentElement.getBoundingClientRect().height,
+                      touchAreaReachesOutsideBorder: document.elementFromPoint(rect.right - 19, rect.top + 3) === el,
                       paddingStart,
                       paddingEnd,
                       arrowInset: arrow.insetInlineEnd,
@@ -97,10 +99,13 @@ jobs:
                     };
                   });
                   console.log('Mobile select', width, JSON.stringify(select));
-                  assert.equal(select.height, 38);
-                  assert.equal(select.paddingStart, 15);
-                  assert.equal(select.paddingEnd, 34);
-                  assert.equal(select.arrowInset, '15px');
+                  assert.equal(select.height, 44);
+                  assert.equal(select.visualHeight, 27);
+                  assert.equal(select.touchAreaReachesOutsideBorder, true);
+                  assert.ok(Math.abs(select.visualHeight / (rects.title.bottom - rects.title.top) - 0.9) < 0.015);
+                  assert.equal(select.paddingStart, 14);
+                  assert.equal(select.paddingEnd, 33);
+                  assert.equal(select.arrowInset, '14px');
                   assert.equal(select.arrowLetsClicksThrough, true, 'Chevron must not block taps');
                   assert.equal(select.labelFits, true, 'Longest select option does not fit at ' + width);
                 }

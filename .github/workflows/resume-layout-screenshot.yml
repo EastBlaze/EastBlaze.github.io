@@ -75,10 +75,39 @@ jobs:
                   assert.ok(rects.controls.top < rects.title.bottom && rects.controls.bottom > rects.title.top,
                     'Controls should share the heading row at ' + width);
                 }
+                if (mobile) {
+                  await page.evaluate(() => document.fonts.ready);
+                  const select = await page.locator('#focus-select').evaluate(el => {
+                    const css = getComputedStyle(el);
+                    const arrow = getComputedStyle(el.parentElement, '::after');
+                    const rect = el.getBoundingClientRect();
+                    const canvas = document.createElement('canvas').getContext('2d');
+                    canvas.font = [css.fontWeight, css.fontSize, css.fontFamily].join(' ');
+                    const widestText = Math.max(...Array.from(el.options, option => canvas.measureText(option.text).width));
+                    const paddingStart = parseFloat(css.paddingInlineStart);
+                    const paddingEnd = parseFloat(css.paddingInlineEnd);
+                    const borders = parseFloat(css.borderInlineStartWidth) + parseFloat(css.borderInlineEndWidth);
+                    return {
+                      height: rect.height,
+                      paddingStart,
+                      paddingEnd,
+                      arrowInset: arrow.insetInlineEnd,
+                      arrowLetsClicksThrough: document.elementFromPoint(rect.right - 19, rect.top + rect.height / 2) === el,
+                      labelFits: widestText <= rect.width - paddingStart - paddingEnd - borders + 1,
+                    };
+                  });
+                  console.log('Mobile select', width, JSON.stringify(select));
+                  assert.equal(select.height, 38);
+                  assert.equal(select.paddingStart, 15);
+                  assert.equal(select.paddingEnd, 34);
+                  assert.equal(select.arrowInset, '15px');
+                  assert.equal(select.arrowLetsClicksThrough, true, 'Chevron must not block taps');
+                  assert.equal(select.labelFits, true, 'Longest select option does not fit at ' + width);
+                }
                 console.log(width, JSON.stringify(rects));
                 if (width === 390) {
                   await page.waitForFunction(() => [...document.querySelectorAll('.ambient-icon')].filter(img => img.complete && img.naturalWidth).length >= 6,
-                    { timeout: 5000 }).catch(() => {});
+                    undefined, { timeout: 5000 }).catch(() => {});
                   await page.screenshot({ path: 'screenshots/resume-mobile-390.jpg', type: 'jpeg', quality: 86 });
                   await dropdown.selectOption('mobile');
                   assert.equal(await dropdown.inputValue(), 'mobile');

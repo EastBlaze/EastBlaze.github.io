@@ -1,0 +1,111 @@
+name: Resume layout screenshots
+
+on:
+  push:
+    branches: [codex/qa-resume-layout-674c945]
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Set up Chromium and Korean fonts
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          if ! fc-list :lang=ko | grep -q .; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq fonts-noto-cjk
+          fi
+      - name: Verify responsive layout and capture the mobile view
+        shell: bash
+        run: |
+          python3 -m http.server 8070 --bind 127.0.0.1 > /tmp/resume-preview.log 2>&1 &
+          trap 'kill $!' EXIT
+          for attempt in 1 2 3 4 5; do
+            curl -fsS http://127.0.0.1:8070/ >/dev/null && break
+            sleep 1
+          done
+          mkdir -p screenshots
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+
+          (async () => {
+            const browser = await chromium.launch({ channel: 'chrome' });
+            try {
+              for (const [width, height] of [[1366, 900], [1024, 800], [761, 800], [390, 844], [320, 800]]) {
+                const mobile = width <= 760;
+                const page = await browser.newPage({
+                  viewport: { width, height },
+                  deviceScaleFactor: 1,
+                  colorScheme: 'dark',
+                  reducedMotion: 'reduce',
+                  isMobile: mobile,
+                  hasTouch: mobile,
+                });
+                await page.goto('http://127.0.0.1:8070/', { waitUntil: 'domcontentloaded' });
+                await page.waitForFunction(() => document.querySelectorAll('.project-card').length === 5);
+                const dropdown = page.getByRole('combobox', { name: '프로젝트 정렬' });
+                const label = page.getByText('분야별 정렬', { exact: true });
+                assert.equal(await dropdown.isVisible(), mobile);
+                assert.equal(await label.isVisible(), !mobile);
+                const rects = await page.evaluate(() => {
+                  const box = (selector) => {
+                    const { top, bottom, left, right } = document.querySelector(selector).getBoundingClientRect();
+                    return { top, bottom, left, right };
+                  };
+                  return {
+                    title: box('#projects-title'),
+                    controls: box(matchMedia('(max-width: 760px)').matches ? '#focus-select' : '.project-order'),
+                    overflow: document.documentElement.scrollWidth > innerWidth,
+                  };
+                });
+                assert.equal(rects.overflow, false, 'Horizontal overflow at ' + width);
+                if (mobile || width >= 1024) {
+                  assert.ok(rects.controls.left >= rects.title.right, 'Controls should be beside the heading at ' + width);
+                  assert.ok(rects.controls.top < rects.title.bottom && rects.controls.bottom > rects.title.top,
+                    'Controls should share the heading row at ' + width);
+                }
+                console.log(width, JSON.stringify(rects));
+                if (width === 390) {
+                  await page.waitForFunction(() => [...document.querySelectorAll('.ambient-icon')].filter(img => img.complete && img.naturalWidth).length >= 6,
+                    { timeout: 5000 }).catch(() => {});
+                  await page.screenshot({ path: 'screenshots/resume-mobile-390.jpg', type: 'jpeg', quality: 86 });
+                  await dropdown.selectOption('mobile');
+                  assert.equal(await dropdown.inputValue(), 'mobile');
+                  assert.equal(await page.locator('.project-card').first().getAttribute('id'), 'project-social-app');
+                  assert.equal(await page.locator('.project-card').count(), 5);
+                }
+                await page.close();
+              }
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resume-mobile-390
+          path: screenshots/resume-mobile-390.jpg
+          retention-days: 3
+      - name: Provide the screenshot for review
+        run: |
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          from pathlib import Path
+          data = Path('screenshots/resume-mobile-390.jpg').read_bytes()
+          print('PREVIEW_SHA256 ' + hashlib.sha256(data).hexdigest())
+          encoded = base64.b64encode(data).decode('ascii')
+          for i in range(0, len(encoded), 768):
+              print('PREVIEW_JPEG ' + encoded[i:i + 768])
+          PY

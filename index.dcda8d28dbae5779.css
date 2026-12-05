@@ -72,7 +72,8 @@ a:focus-visible, button:focus-visible, .focus-select:focus-visible, .project-car
 .focus-chip { min-height: 34px; padding: 6px 11px; white-space: nowrap; }
 .focus-chip[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
 .focus-chip[aria-pressed="false"]:hover:enabled { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
-.focus-select { display: none; min-height: 44px; padding-inline: 12px 8px; }
+.focus-select-wrap { display: none; }
+.focus-select { appearance: none; min-block-size: 38px; min-inline-size: 0; padding-inline: 15px 34px; cursor: pointer; }
 .focus-chip:disabled, .focus-select:disabled { cursor: not-allowed; opacity: .6; }
 .projects-section, .resume-section { padding-bottom: 40px; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 18px; background: var(--bg); }
@@ -175,7 +176,19 @@ footer h2 { margin: 0 0 16px; font-size: 25px; font-weight: 550; }
   .section-heading { align-items: baseline; gap: 16px; }
   .section-heading h2 { font-size: 23px; }
   .project-order { display: none; }
-  .focus-select { display: block; max-inline-size: 58%; min-inline-size: 0; }
+  .focus-select-wrap { position: relative; display: grid; max-inline-size: 65%; min-inline-size: 0; }
+  .focus-select-wrap::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 15px;
+    inline-size: 8px;
+    block-size: 8px;
+    border: solid var(--text-body);
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
   .project-list { grid-template-columns: 1fr; gap: 12px; }
   .project-card { padding: 18px; }
   .project-card h3 { font-size: 20px; }

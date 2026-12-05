@@ -6,14 +6,14 @@
   <meta name="description" content="이동엽의 개발 경력과 프로젝트. 미디어, 농업, 에너지 등 여러 분야에서 진행한 웹 개발 작업을 정리했습니다." />
   <meta name="theme-color" content="#585eaa" />
   <title>이동엽 | Full-stack Web Developer</title>
-  <link rel="stylesheet" href="./index.9ce54d3af7651d28.css" />
+  <link rel="stylesheet" href="./index.dcda8d28dbae5779.css" />
   <link rel="alternate" type="text/markdown" href="./resume.md" title="이력서 Markdown" />
   <script src="./project-view.b69767b74a7ba47b.js" defer></script>
   <script src="./index.e64b3641a3ba8d02.js" defer></script>
   <script src="./ui-controls.d42d5af55a263b59.js" defer></script>
   <noscript>
     <style>
-      .project-order, .focus-select, #project-list, #scroll-to-top, .theme-toggle { display: none !important; }
+      .project-order, .focus-select-wrap, #project-list, #scroll-to-top, .theme-toggle { display: none !important; }
     </style>
   </noscript>
 </head>
@@ -48,14 +48,16 @@
       <section id="projects" aria-labelledby="projects-title" class="projects-section">
         <div id="explore" class="section-heading projects-heading">
           <h2 id="projects-title">프로젝트</h2>
-          <select id="focus-select" class="focus-select" aria-label="프로젝트 정렬" disabled>
-            <option value="all">기본 순서</option>
-            <option value="backend">백엔드 우선</option>
-            <option value="frontend">프론트엔드·시각화 우선</option>
-            <option value="ai">AI 응용 우선</option>
-            <option value="operations">인프라·최적화 우선</option>
-            <option value="mobile">모바일 우선</option>
-          </select>
+          <div class="focus-select-wrap">
+            <select id="focus-select" class="focus-select" aria-label="프로젝트 정렬" disabled>
+              <option value="all">기본 순서</option>
+              <option value="backend">백엔드 우선</option>
+              <option value="frontend">프론트엔드·시각화 우선</option>
+              <option value="ai">AI 응용 우선</option>
+              <option value="operations">인프라·최적화 우선</option>
+              <option value="mobile">모바일 우선</option>
+            </select>
+          </div>
           <div class="project-order">
             <span id="project-order-label">분야별 정렬</span>
             <div class="focus-options" role="group" aria-labelledby="project-order-label">

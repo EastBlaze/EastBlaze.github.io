@@ -1,0 +1,79 @@
+.hero h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 38px);
+  line-height: 1.35;
+  letter-spacing: -.045em;
+  word-break: keep-all;
+}
+#atlas {
+  display: grid;
+  grid-template-columns: 56% 1fr;
+  align-items: center;
+  gap: 3%;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+}
+.wheel {
+  position: relative;
+  background: radial-gradient(var(--line) .8px, transparent 1px) center / 16px 16px;
+}
+.wheel svg { width: 100%; display: block; }
+.wheel g { cursor: pointer; }
+.wheel path { stroke: var(--bg); stroke-width: 3; }
+.wheel g:not(.active):not(:hover) { opacity: .55; }
+.wheel text {
+  font: 600 11px system-ui, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #101528;
+  pointer-events: none;
+}
+.hub {
+  position: absolute;
+  inset: 35%;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: clamp(12px, 1.3vw, 18px);
+  font-weight: 650;
+  background: var(--bg);
+}
+.hub strong { font: 500 clamp(23px, 3vw, 46px)/1.2 Georgia, serif; }
+.panel { min-width: 0; word-break: keep-all; }
+#choices { display: flex; gap: 6px; flex-wrap: wrap; }
+#choices button {
+  color: var(--text-body);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+#choices button::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--project-color);
+  margin-right: 6px;
+  border-radius: 50%;
+}
+#choices [aria-pressed="true"], #choices button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+#summary h2 { margin: 24px 0 8px; font-size: 23px; line-height: 1.4; letter-spacing: -.04em; }
+#summary ul { color: var(--text-body); padding-left: 18px; font-size: 15px; }
+#summary li { margin-bottom: 6px; }
+#summary p { font: 13px/1.6 monospace; color: var(--text-meta); }
+#summary a { color: var(--accent-strong); font-size: 14px; font-weight: 600; }
+@media (max-width: 970px) {
+  #atlas { grid-template-columns: 100%; gap: 16px; }
+  .wheel { width: min(100%, 470px); margin: auto; }
+}
+@media (max-width: 500px) {
+  .hero h2 { font-size: 19px; }
+  #choices button { font-size: 12px; padding: 6px 8px; }
+  #summary h2 { margin-top: 16px; font-size: 20px; }
+}

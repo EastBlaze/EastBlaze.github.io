@@ -78,3 +78,10 @@ All five projects remain visible; no job-description search is enabled.
 `projects.json` remains unchanged. The original introduction is preserved under
 skills and in the generated Markdown. Project evidence is never rewritten by
 the presentation layer.
+
+## Profile
+
+The interactive profile lives at `/profile/` in `profile/index.html`.
+Its project map and icons are self-contained. The resume remains at `/`,
+including existing `#project-…` links and `/resume.md`. Keep the page switch
+and profile links in sync with the resume when changing routes or project IDs.

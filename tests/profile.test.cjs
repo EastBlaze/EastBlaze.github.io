@@ -30,3 +30,13 @@ test('profile project links resolve to published resume cards', () => {
   assert.ok(scripts.length > 0);
   for (const [, source] of scripts) assert.doesNotThrow(() => new (require('node:vm').Script)(source));
 });
+
+test('desktop navigation stays on the right in both views', () => {
+  for (const css of [read('index.css'), profile]) {
+    const desktop = css.split('@media (max-width: 760px)')[0];
+    assert.match(desktop, /\.shell\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 184px/);
+    assert.match(desktop, /\.shell\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 145px/);
+    assert.match(desktop, /\.shell > \.site-header\s*\{[^}]*grid-column:\s*2\b/);
+    assert.match(desktop, /\.shell > main, \.shell > footer\s*\{[^}]*grid-column:\s*1\b/);
+  }
+});

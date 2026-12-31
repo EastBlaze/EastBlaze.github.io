@@ -31,15 +31,14 @@ test('profile project links resolve to published resume cards', () => {
   for (const [, source] of scripts) assert.doesNotThrow(() => new (require('node:vm').Script)(source));
 });
 
-test('desktop navigation stays on the right in both views', () => {
-  const shellWidths = css => [...css.matchAll(/\.shell\s*\{([^}]*)\}/g)]
-    .flatMap(([, rule]) => rule.match(/(?:max-)?width:\s*[^;}]+/g) || []);
-  assert.deepEqual(shellWidths(profile), shellWidths(read('index.css')));
-  for (const css of [read('index.css'), profile]) {
-    const desktop = css.split('@media (max-width: 760px)')[0];
-    assert.match(desktop, /\.shell\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 184px/);
-    assert.match(desktop, /\.shell\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 145px/);
-    assert.match(desktop, /\.shell > \.site-header\s*\{[^}]*grid-column:\s*2\b/);
-    assert.match(desktop, /\.shell > main, \.shell > footer\s*\{[^}]*grid-column:\s*1\b/);
-  }
+test('both pages use the same layout and name without profile width overrides', () => {
+  const stylesheet = resume.match(/href="\.\/(index\.[a-f0-9]{16}\.css)"/)[1];
+  assert.ok(profile.includes('href="../' + stylesheet + '"'));
+  const name = html => html.match(/<h1>.*?<\/h1>/)[0];
+  assert.equal(name(profile), name(resume));
+  const local = profile.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.doesNotMatch(local, /\.shell\b|\.site-header\b|\.hero\b|\.page-switch\b/);
+  const desktop = read('index.css').split('@media (max-width: 760px)')[0];
+  assert.match(desktop, /\.shell > \.site-header\s*\{[^}]*grid-column:\s*2\b/);
+  assert.match(desktop, /\.shell > main, \.shell > footer\s*\{[^}]*grid-column:\s*1\b/);
 });

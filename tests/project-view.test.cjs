@@ -94,8 +94,24 @@ function app({ href = 'https://eastblaze.dev/', response = { ok: true, json: asy
     button.attributes['aria-pressed'] = String(focus === 'all'); return button;
   });
   const header = new Element('header'); header.className = 'site-header';
-  header.append(logo);
-  root.append(...Object.values(elements), header, ...buttons);
+  const sections = new Element('nav'); sections.className = 'primary-nav';
+  elements.intro = new Element('section');
+  const tooltip = new Element();
+  header.append(logo, sections, tooltip);
+  elements['control-tooltip'] = tooltip;
+  function moveSections(parent, index, node) {
+    for (const container of [header, root]) {
+      container.children = container.children.filter(child => child !== node);
+    }
+    parent.children.splice(index, 0, node);
+  }
+  elements.intro.after = node => moveSections(root, root.children.indexOf(elements.intro) + 1, node);
+  header.insertBefore = (node, ref) => {
+    if (node !== header.children[header.children.indexOf(ref) - 1]) {
+      moveSections(header, header.children.indexOf(ref), node);
+    }
+  };
+  root.append(...Object.values(elements).filter(el => el !== tooltip), header, ...buttons);
   const descendants = node => [node, ...node.children.flatMap(descendants)];
   const all = selector => descendants(root).filter(node => selector === '[data-focus]'
     ? Boolean(node.dataset.focus) : node.className.split(' ').includes(selector.slice(1)));
@@ -105,8 +121,8 @@ function app({ href = 'https://eastblaze.dev/', response = { ok: true, json: asy
     createDocumentFragment: () => new Element('fragment'), createTextNode: text => Object.assign(new Element('text'), { textContent: text }),
   };
   const requests = [], windowEvents = [];
-  let layoutChange;
-  const mobileLayout = { matches: mobile, addEventListener: (_, callback) => { layoutChange = callback; } };
+  const layoutChanges = [];
+  const mobileLayout = { matches: mobile, addEventListener: (_, callback) => { layoutChanges.push(callback); } };
   const window = {
     location: new URL(href), history: { replaceState: (_, __, url) => { window.location = new URL(url); } },
     matchMedia: query => query === '(max-width: 760px)' ? mobileLayout : { matches: true, addEventListener() {} }, scrollY: 0,
@@ -122,8 +138,8 @@ function app({ href = 'https://eastblaze.dev/', response = { ok: true, json: asy
   };
   runInNewContext(readFileSync(require.resolve('../project-view.js'), 'utf8'), context);
   runInNewContext(readFileSync(require.resolve('../index.js'), 'utf8'), context);
-  return { window, elements, header, buttons, focusSelect, requests, windowEvents, timers, ready: () => new Promise(resolve => setImmediate(resolve)),
-    setMobileLayout: matches => { mobileLayout.matches = matches; layoutChange(); },
+  return { window, elements, header, root, sections, buttons, focusSelect, requests, windowEvents, timers, ready: () => new Promise(resolve => setImmediate(resolve)),
+    setMobileLayout: matches => { mobileLayout.matches = matches; layoutChanges.forEach(change => change()); },
     cardIds: () => elements['project-list'].children.map(card => card.dataset.projectId) };
 }
 
@@ -288,5 +304,17 @@ test('initial project fragments wait for data and never override newer navigatio
     assert.equal(Boolean(target.scrolledIntoView), interaction === null);
     assert.equal(target.focused, undefined);
     for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange']) assert.equal(ui.windowEvents[event], undefined);
+  }
+});
+
+test('section links move below the intro on mobile and return to the sidebar', async () => {
+  const ui = app({ mobile: false });
+  await ui.ready();
+  for (const mobile of [true, false, true, false]) {
+    ui.setMobileLayout(mobile);
+    const list = mobile ? ui.root.children : ui.header.children;
+    const anchor = mobile ? ui.elements.intro : ui.elements['control-tooltip'];
+    assert.equal(list.indexOf(ui.sections), list.indexOf(anchor) + (mobile ? 1 : -1));
+    assert.equal([...ui.header.children, ...ui.root.children].filter(n => n === ui.sections).length, 1);
   }
 });

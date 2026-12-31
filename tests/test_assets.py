@@ -12,6 +12,8 @@ spec.loader.exec_module(assets)
 
 class AssetTests(unittest.TestCase):
     def fixture(self, root):
+        (root / 'profile').mkdir()
+        (root / 'profile' / 'index.html').write_text('<link href="../index.css">')
         (root / 'index.html').write_text('<link href="./index.css"><script src="./project-view.js" defer></script><script src="./index.js" defer></script><script src="./ui-controls.js" defer></script>')
         for name in assets.SOURCES:
             (root / name).write_bytes(('old ' + name).encode())
@@ -32,6 +34,13 @@ class AssetTests(unittest.TestCase):
             new_names = assets.build(root)
             self.assertTrue(set(old_names).isdisjoint(new_names))
             html = (root / 'index.html').read_text()
+            profile = root / 'profile' / 'index.html'
+            css = next(name for name in new_names if name.endswith('.css'))
+            self.assertIn('../' + css, profile.read_text())
+            profile.write_text('<link href="../index.css">')
+            with self.assertRaisesRegex(ValueError, 'profile/index.html'):
+                assets.build(root, check=True)
+            assets.build(root)
             for name in new_names:
                 self.assertIn('./' + name, html)
                 received = browser_cache.get(name, (root / name).read_bytes())

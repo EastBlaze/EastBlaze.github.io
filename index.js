@@ -269,6 +269,20 @@
     navigationEvents.forEach((event) => window.addEventListener(event, cancelAnchor, { once: true, passive: true }));
     restoreUrlState();
     header.addEventListener("click", highlightNavigationTarget);
+    // On phones only the section links stay sticky, below the introduction.
+    const sections = $(".primary-nav");
+    if (sections) {
+      const placeSections = () => {
+        if (mobileLayout.matches) $("#intro").after(sections);
+        else header.insertBefore(sections, $("#control-tooltip"));
+      };
+      sections.addEventListener("click", event => {
+        if (mobileLayout.matches) highlightNavigationTarget(event);
+      });
+      placeSections();
+      if (mobileLayout.addEventListener) mobileLayout.addEventListener("change", placeSections);
+      else mobileLayout.addListener(placeSections);
+    }
     focusButtons.forEach((button) => button.addEventListener("click", () => setFocus(button.dataset.focus)));
     focusSelect.addEventListener("change", () => setFocus(focusSelect.value));
     window.addEventListener("popstate", () => {

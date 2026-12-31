@@ -32,6 +32,9 @@ test('profile project links resolve to published resume cards', () => {
 });
 
 test('desktop navigation stays on the right in both views', () => {
+  const shellWidths = css => [...css.matchAll(/\.shell\s*\{([^}]*)\}/g)]
+    .flatMap(([, rule]) => rule.match(/(?:max-)?width:\s*[^;}]+/g) || []);
+  assert.deepEqual(shellWidths(profile), shellWidths(read('index.css')));
   for (const css of [read('index.css'), profile]) {
     const desktop = css.split('@media (max-width: 760px)')[0];
     assert.match(desktop, /\.shell\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 184px/);

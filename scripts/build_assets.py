@@ -16,10 +16,10 @@ def asset_name(name, content):
 
 
 def build(root=ROOT, check=False):
-    html_path = root / 'index.html'
+    html_path = root / 'resume.html'
     original = html_path.read_text()
     html = original
-    profile_path = root / 'profile' / 'index.html'
+    profile_path = root / 'index.html'
     original_profile = profile_path.read_text()
     profile = original_profile
     expected = {}
@@ -35,15 +35,15 @@ def build(root=ROOT, check=False):
             raise ValueError(f'Expected exactly one {name} reference, found {count}')
         if name == 'index.css':
             profile, count = re.subn(
-                r'href="\.\./index(?:\.[a-f0-9]{16})?\.css"', f'href="../{versioned}"', profile)
+                r'href="\./index(?:\.[a-f0-9]{16})?\.css"', f'href="./{versioned}"', profile)
             if count != 1:
-                raise ValueError('Expected one shared stylesheet in profile/index.html')
+                raise ValueError('Expected one shared stylesheet in index.html')
     if check:
         errors = []
         if profile != original_profile:
-            errors.append('profile/index.html stylesheet does not match the current source hash')
+            errors.append('index.html stylesheet does not match the current source hash')
         if html != original:
-            errors.append('index.html references do not match the current source hashes')
+            errors.append('resume.html references do not match the current source hashes')
         for name, content in expected.items():
             target = root / name
             if not target.exists() or target.read_bytes() != content:

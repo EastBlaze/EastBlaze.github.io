@@ -1,12 +1,12 @@
-# eastblaze.github.io
-main page for eastblaze
+# EastBlaze profile
 
-## Public Markdown resume
+The public homepage (`index.html`) contains the interactive project map, skills and contact information. The former `/profile/` route forwards to the homepage. Old project fragments select the matching map entry.
 
-The header's compact **.md** link serves `/resume.md` as a
-static text file. It contains only information already published in the resume.
+The resume is unlisted. The direct URLs `/resume.html` and `/resume.md` are still public. The HTML has a noindex directive. This is not access control.
 
-`index.html` remains the source for the introduction, skills, technology groups,
+## Maintaining the resume
+
+`resume.html` remains the source for the introduction, skills, technology groups,
 and contact links; `projects.json` remains the source for project content.
 After editing either source (or `CNAME`), regenerate the checked-in Markdown:
 
@@ -27,9 +27,9 @@ contracts, code-first checks, MacMini testbed, remaining browser checks, and
 independent retrieval-quality gates. A passing experiment is not approval to
 change the public resume or deploy semantic search.
 
-## Current project browsing
+## Resume project browsing
 
-The public page temporarily omits job-description search and result summaries.
+The resume temporarily omits job-description search and result summaries.
 Field buttons move related projects first and keep every project visible.
 The default-order button restores the original order. Only `focus` is restored
 from links. Retired `needs` parameters are ignored and removed on initialization,
@@ -62,7 +62,7 @@ button. The CDN advertises a longer cache lifetime for JS/CSS than HTML, so
 successful deployment and fresh HTTP fetches alone cannot prove returning-user
 browser behavior. Verify the actual production page after deployment too.
 
-## Blueprint layout
+## Resume layout
 
 The B4 presentation uses a small identity line, a work-led introduction,
 visible project evidence, and a desktop project index. The `.md` and theme
@@ -78,10 +78,3 @@ All five projects remain visible; no job-description search is enabled.
 `projects.json` remains unchanged. The original introduction is preserved under
 skills and in the generated Markdown. Project evidence is never rewritten by
 the presentation layer.
-
-## Profile
-
-The interactive profile lives at `/profile/` in `profile/index.html`.
-Its project map and icons are self-contained. The resume remains at `/`,
-including existing `#project-…` links and `/resume.md`. Keep the page switch
-and profile links in sync with the resume when changing routes or project IDs.

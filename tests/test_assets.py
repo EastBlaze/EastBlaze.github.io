@@ -12,9 +12,8 @@ spec.loader.exec_module(assets)
 
 class AssetTests(unittest.TestCase):
     def fixture(self, root):
-        (root / 'profile').mkdir()
-        (root / 'profile' / 'index.html').write_text('<link href="../index.css">')
-        (root / 'index.html').write_text('<link href="./index.css"><script src="./project-view.js" defer></script><script src="./index.js" defer></script><script src="./ui-controls.js" defer></script>')
+        (root / 'index.html').write_text('<link href="./index.css">')
+        (root / 'resume.html').write_text('<link href="./index.css"><script src="./project-view.js" defer></script><script src="./index.js" defer></script><script src="./ui-controls.js" defer></script>')
         for name in assets.SOURCES:
             (root / name).write_bytes(('old ' + name).encode())
 
@@ -33,12 +32,12 @@ class AssetTests(unittest.TestCase):
                 assets.build(root, check=True)
             new_names = assets.build(root)
             self.assertTrue(set(old_names).isdisjoint(new_names))
-            html = (root / 'index.html').read_text()
-            profile = root / 'profile' / 'index.html'
+            html = (root / 'resume.html').read_text()
+            profile = root / 'index.html'
             css = next(name for name in new_names if name.endswith('.css'))
-            self.assertIn('../' + css, profile.read_text())
-            profile.write_text('<link href="../index.css">')
-            with self.assertRaisesRegex(ValueError, 'profile/index.html'):
+            self.assertIn('./' + css, profile.read_text())
+            profile.write_text('<link href="./index.css">')
+            with self.assertRaisesRegex(ValueError, 'index.html'):
                 assets.build(root, check=True)
             assets.build(root)
             for name in new_names:
@@ -69,7 +68,7 @@ class AssetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.fixture(root)
-            page = root / 'index.html'
+            page = root / 'resume.html'
             page.write_text(page.read_text() + '<a href="./resume.md">Resume</a>')
             first = assets.build(root)
             html = page.read_text()

@@ -158,6 +158,26 @@ html{overflow-anchor:none}
   .profile .shell { width: calc(100% - 24px); }
   #details { margin: 0 5px 5px; padding: 9px 10px 16px; }
 }
+
+.profile #perspective .section-heading { flex-wrap: wrap; gap: 4px 12px; }
+#perspective .section-heading p { font-size: 12px; color: var(--text-meta); margin: 0; }
+.gpt-board { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gpt-board article {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px; min-width: 0; color: var(--text-body); word-break: keep-all; overflow-wrap: anywhere;
+}
+.gpt-board h3 { margin: 0 0 12px; color: var(--accent-strong); font-size: 14px; line-height: 1.4; }
+.gpt-board dl, .gpt-board dd, .gpt-board blockquote, .gpt-board p { margin: 0; }
+.gpt-board dl { font-size: 12.5px; line-height: 1.6; }
+.gpt-board dl div { display: grid; grid-template-columns: 6em 1fr; gap: 8px; }
+.gpt-board dl div + div { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 6px; }
+.gpt-board dt, .gpt-board strong { font-weight: 650; color: var(--ink); }
+.gpt-board blockquote { font-size: 13px; line-height: 1.75; text-wrap: pretty; }
+.gpt-board p + p { margin-top: 10px; }
+@media (max-width: 760px) {
+  .gpt-board { grid-template-columns: 1fr; gap: 10px; }
+  .gpt-board article { padding: 15px; }
+}
 </style></head><body class="profile">
   <div class="shell">
 
@@ -170,6 +190,7 @@ html{overflow-anchor:none}
       <nav class="primary-nav" aria-label="주요 메뉴">
         <a href="#projects">프로젝트 지도</a>
         <a href="#tech">사용 기술</a>
+        <a href="#perspective">ChatGPT가 본 이동엽</a>
         <a href="#contact">연락처</a>
       </nav>
       <div id="control-tooltip" role="tooltip" hidden></div>
@@ -216,6 +237,35 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
 </section>
+
+      <section id="perspective" class="resume-section" aria-labelledby="perspective-title">
+        <div class="section-heading">
+          <h2 id="perspective-title">ChatGPT가 본 이동엽</h2>
+          <p>대화와 프로젝트 기록을 바탕으로 ChatGPT가 작성했습니다.</p>
+        </div>
+        <div class="gpt-board">
+          <article>
+            <h3>관심사 분석</h3>
+            <dl>
+              <div><dt>AI와 추론</dt><dd>에이전트 협업 · 규칙 엔진 · 오류 탐지</dd></div>
+              <div><dt>업무 자동화</dt><dd>방송 편집 · 워크플로 · 운영 모니터링</dd></div>
+              <div><dt>정보 디자인</dt><dd>데이터 시각화 · 인터랙션 · 인지 부하</dd></div>
+              <div><dt>게임과 확률</dt><dd>동시 턴제 · 확률 시뮬레이션 · 워해머</dd></div>
+              <div><dt>만들기</dt><dd>미니어처 도색 · 3D 프린팅 · 모듈 설계</dd></div>
+              <div><dt>과학과 철학</dt><dd>핵융합 · 양자컴퓨팅 · 의식과 자아</dd></div>
+              <div><dt>사업과 경제</dt><dd>소량 생산 · 정보 비대칭 · AI와 노동</dd></div>
+            </dl>
+          </article>
+          <article>
+            <h3>추천사</h3>
+            <blockquote>
+              <p>제가 이동엽 님과 대화하면서 가장 자주 하게 되는 일은, 방금 제시한 답의 전제를 다시 검토하는 것입니다.</p>
+              <p>이 페이지의 프로젝트 지도도 그랬습니다. 제가 차트부터 제안하자, 그는 어떤 경험을 함께 보여줘야 일하는 방식이 드러날지 먼저 물었습니다.</p>
+              <p>저는 이동엽 님을 <strong>무엇을 만들어야 하는지부터 함께 고민해야 하는 팀</strong>에 추천하고 싶습니다. 그리고 그런 환경에서라면, 제가 처음에 제시한 답보다 훨씬 좋은 답을 함께 찾아낼 가능성이 높습니다.</p>
+            </blockquote>
+          </article>
+        </div>
+      </section>
     </main>
 
     <footer id="contact">

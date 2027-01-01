@@ -8,7 +8,7 @@ const { execFileSync } = require('node:child_process');
 
 const chrome = ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 
-test('map and skills stay together before, during and after pinning in Chrome', {
+test('map heading and skills stay aligned before, during and after pinning in Chrome', {
   skip: !chrome && 'Chrome is not installed in a standard Linux location'
 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'profile-scroll-'));
@@ -29,7 +29,7 @@ test('map and skills stay together before, during and after pinning in Chrome', 
         await doc.fonts.ready;
         const rect = selector => doc.querySelector(selector).getBoundingClientRect();
         const results = [];
-        for (const [w,h] of [[1280,1080],[1440,1440],[390,932],[1280,720]]) {
+        for (const [w,h] of [[1280,1080],[1440,1440],[390,932],[1280,720],[390,480],[390,844]]) {
           frame.width = w;
           frame.height = h;
           frame.getBoundingClientRect();
@@ -37,12 +37,13 @@ test('map and skills stay together before, during and after pinning in Chrome', 
           const pin = parseFloat(view.getComputedStyle(doc.querySelector('#map-group')).top);
           const start = view.scrollY + rect('#journey').top - pin;
           const travel = rect('#journey').height - rect('#map-group').height;
-          const gaps = [];
+          const gaps = [], headings = [];
           for (const offset of [0,travel/2,travel,travel+100]) {
             view.scrollTo({top:start+offset,behavior:'instant'});
+            headings.push(Math.round(rect('.projects-heading').top));
             gaps.push(Math.round(rect('#tech').top-rect('#map-group').bottom));
           }
-          results.push(gaps);
+          results.push({gaps,headings,pin});
         }
         document.body.textContent = JSON.stringify(results);
       };
@@ -50,11 +51,18 @@ test('map and skills stay together before, during and after pinning in Chrome', 
     const output = execFileSync(chrome, ['--headless', '--disable-background-networking',
       '--user-data-dir='+dir, '--virtual-time-budget=4000', '--dump-dom', pathToFileURL(page).href],
       { encoding: 'utf8', timeout: 20000, stdio: ['ignore','pipe','pipe'] });
-    const gaps = JSON.parse(output.match(/<body>(\[.*\])<\/body>/)[1]);
-    for (const [i, row] of gaps.entries()) {
-      const expected = i === 2 ? 36 : 48;
-      for (const gap of i === 3 ? row.slice(2) : row) {
-        assert.ok(Math.abs(gap-expected) <= 1, JSON.stringify(gaps));
+    const results = JSON.parse(output.match(/<body>(\[.*\])<\/body>/)[1]);
+    assert.equal(results.length, 6);
+    for (const [i, {gaps,headings,pin}] of results.entries()) {
+      const expected = [48,48,36,48,36,36][i];
+      for (const gap of [3,4].includes(i) ? gaps.slice(2) : gaps) {
+        assert.ok(Math.abs(gap-expected) <= 1, JSON.stringify(results));
+      }
+      if (i === 4) {
+        assert.ok(headings[1] < 0, 'short viewport needs room for the project list');
+      } else {
+        for (const y of headings.slice(0,3)) assert.ok(Math.abs(y-pin)<=1, JSON.stringify(results));
+        assert.ok(Math.abs(headings[3]-(pin-100))<=1, JSON.stringify(results));
       }
     }
   } finally {

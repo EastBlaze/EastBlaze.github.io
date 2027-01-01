@@ -44,7 +44,7 @@ html{overflow-anchor:none}
 .primary-nav a[aria-current=location]{color:var(--accent-strong);font-weight:700}
 .projects-heading small{font-size:12px;color:var(--text-meta);font-weight:500;letter-spacing:0}
 @media(max-width:760px),(max-height:490px){.periods{display:none}#pinbox{justify-content:center}}
-@media(max-width:760px){#journey{--height:min(732px,100svh - 20px);--pin:max(10px,(100svh - 732px)/2)}.scroll-to-top{display:none}}
+@media(max-width:760px){#journey{--height:min(732px,100svh - var(--title-space) - 20px);--pin:max(10px,(100svh - 732px - var(--title-space))/2)}.scroll-to-top{display:none}}
 
 @media(max-height:690px),(max-width:350px){#details{padding:7px 13px 12px}#journey article p{font-size:13px;margin:5px 0}#journey h3{font-size:17px;margin:2px 0}.meta,.tech,.roles{font-size:11px}}
 :root{--route0:#147868;--route1:#975315;--route2:#b63a62;--route3:#3763ae;--route4:#7553a9;--route5:#7b6a13}:root[data-theme=dark]{--route0:#6ee9c1;--route1:#ffbf65;--route2:#fc8798;--route3:#80bdff;--route4:#c2a6ff;--route5:#e7ea74}
@@ -482,22 +482,27 @@ function alignTail(group){
 function layout(){
  journey.classList.remove('simple')
  const group=$('#map-group'),heading=$('.projects-heading')
- const desktop=window.matchMedia('(min-width:761px)').matches
- if(desktop && heading.parentElement!==group)group.prepend(heading)
- if(!desktop && heading.parentElement===group)journey.before(heading)
- const titleSpace=desktop?heading.getBoundingClientRect().height+parseFloat(getComputedStyle(heading).marginBottom):0
+ if(heading.parentElement!==group)group.prepend(heading)
+ const titleSpace=heading.getBoundingClientRect().height+parseFloat(getComputedStyle(heading).marginBottom)
  journey.style.setProperty('--title-space',titleSpace+'px')
  cards.forEach(c=>panel.append(c))
  W=main.clientWidth
  $('#legend').innerHTML=svg(W,38,legend(W))
  travel=(count-1)*step
  journey.style.setProperty('--travel',travel+rest*2+'px')
- pin=parseFloat(getComputedStyle(group).top)
  placeDetails()
+ // Reserve at least four minimum-height stops below the legend and above the card.
+ const minRow=74
+ if(viewport.clientHeight<4*minRow){
+  journey.before(heading)
+  journey.style.setProperty('--title-space','0px')
+  placeDetails()
+ }
+ pin=parseFloat(getComputedStyle(group).top)
  const height=viewport.clientHeight
- simple=height<148||W<290
+ simple=height<2*minRow||W<290
  alignTail(group)
- H=journey.classList.contains("side") ? Math.floor(height/Math.max(4,Math.round(height/88))) : Math.max(74,Math.min(96,Math.round(height/5)))
+ H=journey.classList.contains("side") ? Math.floor(height/Math.max(4,Math.round(height/88))) : Math.max(minRow,Math.min(96,Math.round(height/5)))
  nodes.forEach((b,i)=>{b.disabled=simple;draw(i,false)})
  selected=-1
  if(simple){

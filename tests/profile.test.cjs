@@ -47,8 +47,9 @@ test('profile sections, scripts and stylesheet resolve', () => {
 
 test('ChatGPT analysis and recommendation share a separate profile section', () => {
   const section = profile.match(/<section id="perspective"[^>]*>([\s\S]*?)<\/section>/)?.[1];
-  assert.ok(section && section.includes('ChatGPT가 본 이동엽'));
-  assert.ok(profile.includes('href="#perspective"'));
+  assert.ok(section && section.includes('ChatGPT 분석'));
+  assert.ok(profile.includes('href="#perspective">ChatGPT 분석</a>'));
+  assert.ok(section.includes('<h3>어떤 사람인가</h3>'));
   assert.equal(section.match(/<dt>/g).length, 7);
   const quote = section.match(/<blockquote>([\s\S]*?)<\/blockquote>/)[1].replace(/<[^>]+>/g, '').trim();
   assert.ok(quote.startsWith('제가 이동엽 님과 대화하면서 가장 자주 하게 되는 일은, 방금 제시한 답의 전제를 다시 검토하는 것입니다.'));
